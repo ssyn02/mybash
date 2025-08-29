@@ -60,7 +60,7 @@ static void handle_redir_or_fail(scommand *self,
  * Ensures: si no hubo error, el comando simple contiene todos los argumentos
  *          y redirecciones leídos; si hubo error, res == NULL
  */
-scommand parse_scommand(Parser p) {
+static scommand parse_scommand(Parser p) {
     scommand res = scommand_new();
     bool parsing_active = true;
     char *arg = NULL;
@@ -74,34 +74,32 @@ scommand parse_scommand(Parser p) {
             handle_redir_or_fail(&res, arg, &parsing_active, type);
         }
     }
+    if (scommand_is_empty(res)) res = scommand_destroy(res);
     return res;
 }
 
 pipeline parse_pipeline(Parser p) {
     pipeline result = pipeline_new();
     scommand cmd = NULL;
-    bool error = false, another_pipe=true;
+    bool error = false, another_pipe=true, op_background=false, garbage=false;
 
     cmd = parse_scommand(p);
     error = (cmd==NULL); /* Comando inválido al empezar */
     while (another_pipe && !error) {
-        /*
-         * COMPLETAR
-         *
-         */
+        pipeline_push_back(result, cmd);
+        parser_op_pipe(p, &another_pipe);
+        if (another_pipe) cmd = parse_scommand(p);
+        error = (cmd==NULL);
     }
     /* Opcionalmente un OP_BACKGROUND al final */
-    }
-    /*
-     *
-     * COMPLETAR
-     *
-     */
-
+    parser_op_background(p, &op_background);
+    if (op_background) pipeline_set_wait(result, false);
+    parser_garbage(p, &garbage);
+    if (error) result = pipeline_destroy(result);
     /* Tolerancia a espacios posteriores */
     /* Consumir todo lo que hay inclusive el \n */
     /* Si hubo error, hacemos cleanup */
 
-    return NULL; // MODIFICAR
+    return result; // MODIFICAR
 }
 
