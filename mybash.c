@@ -23,14 +23,12 @@ int main(int argc, char *argv[]) {
         show_prompt();
         pipe = parse_pipeline(input);
         execute_pipeline(pipe);
+        
         /* Hay que salir luego de ejecutar? */
         quit = parser_at_eof(input);
-        /*
-         * COMPLETAR
-         *
-         */
+        if (pipe != NULL) pipeline_destroy(pipe);
     }
+    printf("MY-SHELL dice chau chau\n");
     parser_destroy(input); input = NULL;
     return EXIT_SUCCESS;
 }
-

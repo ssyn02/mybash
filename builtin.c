@@ -7,11 +7,10 @@
 bool builtin_is_internal(scommand cmd) {
     assert(cmd != NULL);
 
-    char *command_name = scommand_front(cmd);
-    return (command_name != NULL) && 
-           (!strcmp(command_name, "cd") || 
-            !strcmp(command_name, "help") || 
-            !strcmp(command_name, "exit"));
+    char *cmd_name = scommand_front(cmd);
+    return  ((strcmp(cmd_name, "cd") == 0) || 
+            (strcmp(cmd_name, "help") == 0) ||
+            (strcmp(cmd_name, "exit") == 0));
 }
 
 bool builtin_alone(pipeline p) {
@@ -22,5 +21,7 @@ bool builtin_alone(pipeline p) {
 }
 
 void builtin_run(scommand cmd) {
-    printf("pepe pero builtin\n");
+    char *command_name = scommand_front(cmd);
+    if (!strcmp(command_name, "help")) printf("MY-SHELL Version 1.0.0-release (x86_64-pc-linux-2025)\necho Gerbaudo Nicolás '&' Ontivero Nahuel Mauricio '&' Vides Alejo Miguel\n    Los comandos internos son:\n        cd: Intercambia el directorio de trabajo de la shell.\n        help: Imprime este mismo mensaje!\n        exit: Sale de la shell.\n");
+    else if (!strcmp(command_name, "exit")) exit(EXIT_SUCCESS);
 }
