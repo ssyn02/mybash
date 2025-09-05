@@ -5,10 +5,12 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <fcntl.h>
 #include <sys/wait.h>
 #include "command.h"
 #include "execute.h"
 #include "builtin.h"
+#include "tests/syscall_mock.h"
 
 void execute_pipeline(pipeline apipe) {
     if(apipe == NULL) return;
@@ -32,8 +34,30 @@ void execute_pipeline(pipeline apipe) {
             printf("Fork failed\n");
             return;
         } else if (fork_result == 0) {
+            if (scommand_get_redir_in(command) != NULL) {
+                const char *test = scommand_get_redir_in(command);
+                printf("Opening input file: '%s'\n", test);
+                int file_in = open(scommand_get_redir_in(command), O_RDONLY, 0);
+                if (file_in < 0) {
+                    printf("File descriptor error\n");
+                    return;
+                }
+                dup2(file_in, STDIN_FILENO);
+                close(file_in);
+            }
+            if (scommand_get_redir_out(command) != NULL) {
+                const char *test2 = scommand_get_redir_out(command);
+                printf("Opening output file: '%s'\n", test2);
+                int file_out = open(scommand_get_redir_out(command), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+                if (file_out < 0) {
+                    printf("File descriptor error\n");
+                    return;
+                }
+                dup2(file_out, STDOUT_FILENO);
+                close(file_out);
+            }
             execvp(command_array[0], command_array);
-            printf("Error\n");
+            printf("Exec error\n");
         } else wait(NULL);
         pipeline_pop_front(apipe);
     }
