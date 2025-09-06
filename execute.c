@@ -13,12 +13,13 @@
 #include "tests/syscall_mock.h"
 
 void execute_pipeline(pipeline apipe) {
-    if(apipe == NULL) return;
-
     if (builtin_alone(apipe)) {
         builtin_run(pipeline_front(apipe));
         pipeline_pop_front(apipe);
     }
+    int pids[64];
+    int pid_count = 0;
+    int prev_pipe = -1;
     scommand command;
     while (!pipeline_is_empty(apipe)){
         command = pipeline_front(apipe);
@@ -29,6 +30,14 @@ void execute_pipeline(pipeline apipe) {
             scommand_pop_front(command);
         }
         command_array[length] = NULL;
+        bool next_pipe = pipeline_length(apipe) > 1;
+        int p[2];
+        if (next_pipe) {
+            if (pipe(p) < 0){
+                printf("Pipe error\n");
+                return;
+            }
+        }
         int fork_result = fork();
         if (fork_result < 0){
             printf("Fork failed\n");
@@ -44,6 +53,9 @@ void execute_pipeline(pipeline apipe) {
                 }
                 dup2(file_in, STDIN_FILENO);
                 close(file_in);
+            } else if (prev_pipe != -1){
+                dup2(prev_pipe, STDIN_FILENO);
+                close(prev_pipe);
             }
             if (scommand_get_redir_out(command) != NULL) {
                 const char *test2 = scommand_get_redir_out(command);
@@ -55,11 +67,38 @@ void execute_pipeline(pipeline apipe) {
                 }
                 dup2(file_out, STDOUT_FILENO);
                 close(file_out);
+            } else if (next_pipe){
+                close(p[0]);
+                dup2(p[1], STDOUT_FILENO);
+                close(p[1]);
             }
             execvp(command_array[0], command_array);
             printf("Exec error\n");
-        } else wait(NULL);
+        } else {
+            pids[pid_count++] = fork_result;
+            if (prev_pipe != -1) close(prev_pipe);
+            if (next_pipe) {
+                close(p[1]);
+                prev_pipe = p[0];
+            }
+            else {
+                prev_pipe = -1;
+            }
+                
+        }
+
+        for (unsigned int i = 0; i < length; i++) {
+            free(command_array[i]);
+        }
+        free(command_array);
+
         pipeline_pop_front(apipe);
+    }
+
+    if (pipeline_get_wait(apipe)){
+        for (int i = 0; i < pid_count; i++){
+            waitpid(pids[i], NULL, 0);
+        }
     }
 
     return;
