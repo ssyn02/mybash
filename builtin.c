@@ -7,6 +7,7 @@
 #include <sys/types.h>
 
 #include "builtin.h"
+#include "tests/syscall_mock.h"
 
 /* Nombres de los comandos internos; NULL marca el fin de la lista */
 static const char *builtins[] = {"cd", "exit", "help", NULL};

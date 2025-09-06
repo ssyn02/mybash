@@ -13,6 +13,8 @@
 #include "tests/syscall_mock.h"
 
 void execute_pipeline(pipeline apipe) {
+    assert(apipe != NULL);
+
     if (builtin_alone(apipe)) {
         builtin_run(pipeline_front(apipe));
         pipeline_pop_front(apipe);
@@ -103,3 +105,4 @@ void execute_pipeline(pipeline apipe) {
 
     return;
 }
+
