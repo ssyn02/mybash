@@ -15,6 +15,20 @@
    ./mybash
    ```
 
+* Probar los tests unitarios:
+
+```bash
+make test-command
+make test-parsing
+make memtest
+```
+
+* O simplemente probar todos los tests juntos:
+
+```bash
+make test
+```
+
 ---
 ## Descripción de Archivos Principales
 
@@ -45,9 +59,27 @@ Luego de hacer en equipo la primera parte del proyecto, en dónde definimos las 
 Después de un commit inicial cotejamos en conjunto mediante pull requests hasta que todos los integrantes estuvieran conformes con el resultado para pushearlo a producción. También tuvimos reuniones semanales resolver dudas más complejas.
 
 ---
+## Decisiones de diseño
+
+* Todo después de un & es basura:
+& le especifica a bash que debe correr un comando (o un grupo de comandos) en segundo plano y continuar con los siguientes. Nuestro bash toma todo lo viene después de & como basura
+
+*  Argumentos con espacios rompen los TAD's:
+Dado el enunciado y las herramientas dadas por la cátedra el parser no puede tomar argumentos con espacios entre medio.
+
+```bash
+grep proc/cpuinfo "Model Name"
+```
+
+Este ejemplo rompe totalmente a nuestro bash dado que _"Model_ es un argumento y _Name"_ es otro.
+
+* Los comandos builtin solo pueden usarse solos:
+En caso de que el usuario quiera usar los comandos cd help o exit tienen que ser el único scommand que tome bash.
+
+---
 ## Uso de Asistentes de IA
 
-Fue tentadora la idea de usar asistentes para generar documentación, scripting para el video de presentación y comentarios al código pero no fue necesario.
+Fue tentadora la idea de usar asistentes para generar documentación, ayudar con el scripting de la presentación del video y comentarios al código pero no fue necesario.
 
 Si fue útil en los casos de buscar documentación, o implementaciones específicas de las sys calls en el momento de trabajar en execute.c. Pero en múltiples casos fue más una molestia que una ayuda.
 
