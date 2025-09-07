@@ -64,6 +64,17 @@ void builtin_run(scommand cmd) {
     }
 }
 
+bool pipeline_contains_builtin(const pipeline self) {
+    assert(self != NULL);
+
+    bool res = false;
+    for (unsigned int i = 0; i < pipeline_length(self); i++) {
+        res = res || builtin_is_internal(pipeline_get(self, i));
+    }
+
+    return res;
+}
+
 
 
 /* BUILTINS IMPLEMENTADOS */
