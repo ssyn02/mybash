@@ -235,6 +235,15 @@ bool pipeline_get_wait(const pipeline self);
  * Requires: self!=NULL
  */
 
+scommand pipeline_get(const pipeline self, unsigned int index);
+/*
+ * Obtiene el comando simple en la posición `index` del pipeline.
+ *   self: pipeline del cual obtener el comando.
+ *   index: posición (0..pipeline_length(self)-1) del comando.
+ * Returns: puntero al scommand en esa posición (no copia, no se apropia).
+ * Requires: self != NULL && index < pipeline_length(self)
+ */
+
 char * pipeline_to_string(const pipeline self);
 /* Pretty printer para hacer debugging/logging.
  * Genera una representación del pipeline en una cadena (aka "serializar").
