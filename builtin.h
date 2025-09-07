@@ -37,5 +37,13 @@ void builtin_run(scommand cmd);
  *
  */
 
+bool pipeline_contains_builtin(const pipeline self);
+/*
+ * Indica si algún scommand del pipeline es un builtin.
+ *   self: pipeline a revisar.
+ * Returns: true si hay al menos un builtin, false si no.
+ * Requires: self != NULL
+ */
+
 #endif
 

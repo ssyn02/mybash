@@ -181,7 +181,8 @@ char *scommand_to_string(const scommand self) {
         if (i > 0) {
             result = str_append(result, " ");
         }
-        result = str_append(result, g_queue_peek_nth(self->words, i));
+        char *word = (char *) g_queue_peek_nth(self->words, i);
+        result = str_append(result, word);
     }
 
     /* Redirector de salida */
@@ -297,6 +298,12 @@ bool pipeline_get_wait(const pipeline self) {
     return self->wait;
 }
 
+scommand pipeline_get(const pipeline self, unsigned int index) {
+    assert(self != NULL);
+    assert(index < pipeline_length(self));
+    return (scommand) g_queue_peek_nth(self->scommands, index);
+}
+
 char *pipeline_to_string(const pipeline self) {
     assert(self != NULL);
 
@@ -308,7 +315,9 @@ char *pipeline_to_string(const pipeline self) {
         if (i > 0) {
             result = str_append(result, " | ");
         }
-        char *scmd = scommand_to_string(g_queue_peek_nth(self->scommands, i));
+        char *scmd = scommand_to_string(
+                         (scommand) g_queue_peek_nth(self->scommands, i)
+                     );
         result = str_append(result, scmd);
         free(scmd);
     }

@@ -84,7 +84,7 @@ pipeline parse_pipeline(Parser p) {
         if (!parser_at_eof(p)) {
             parser_op_pipe(p, &was_op_pipe);
         } else {
-            was_op_pipe = false;  /* Forzar salida del while */
+            was_op_pipe = false;  /* Salir del while. EOF no es error. */
         }
         if (was_op_pipe) {
             cmd = parse_scommand(p);
@@ -109,6 +109,9 @@ static void handle_garbage(Parser p,
     bool was_garbage = false;
     if (!parser_at_eof(p)) {
         parser_garbage(p, &was_garbage);  /* Consume todo hasta un '\n' */
+    }
+    if (parser_at_eof(p)) {
+        printf("\n");  /* Para mantener prolija la terminal */
     }
     if (policy == ALWAYS_DESTROY_PIPELINE || was_garbage) {
         *result = pipeline_destroy(*result);  /* Hacer cleanup */
