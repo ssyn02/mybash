@@ -23,11 +23,11 @@ void execute_pipeline(pipeline apipe) {
     int pid_count = 0;
     int prev_pipe = -1;
     scommand command;
-    while (!pipeline_is_empty(apipe)){
+    while (!pipeline_is_empty(apipe)) {
         command = pipeline_front(apipe);
         unsigned int length = scommand_length(command);
-        char **command_array = malloc(((length+1) * sizeof(char*)));
-        for (unsigned int i=0; i < length; i++){
+        char **command_array = malloc((length + 1) * sizeof(char *));
+        for (unsigned int i = 0; i < length; i++) {
             command_array[i] = strdup(scommand_front(command));
             scommand_pop_front(command);
         }
@@ -35,13 +35,13 @@ void execute_pipeline(pipeline apipe) {
         bool next_pipe = pipeline_length(apipe) > 1;
         int p[2];
         if (next_pipe) {
-            if (pipe(p) < 0){
+            if (pipe(p) < 0) {
                 printf("Pipe error\n");
                 return;
             }
         }
         int fork_result = fork();
-        if (fork_result < 0){
+        if (fork_result < 0) {
             printf("Fork failed\n");
             return;
         } else if (fork_result == 0) {
@@ -55,7 +55,7 @@ void execute_pipeline(pipeline apipe) {
                 }
                 dup2(file_in, STDIN_FILENO);
                 close(file_in);
-            } else if (prev_pipe != -1){
+            } else if (prev_pipe != -1) {
                 dup2(prev_pipe, STDIN_FILENO);
                 close(prev_pipe);
             }
@@ -69,7 +69,7 @@ void execute_pipeline(pipeline apipe) {
                 }
                 dup2(file_out, STDOUT_FILENO);
                 close(file_out);
-            } else if (next_pipe){
+            } else if (next_pipe) {
                 close(p[0]);
                 dup2(p[1], STDOUT_FILENO);
                 close(p[1]);
@@ -82,11 +82,9 @@ void execute_pipeline(pipeline apipe) {
             if (next_pipe) {
                 close(p[1]);
                 prev_pipe = p[0];
-            }
-            else {
+            } else {
                 prev_pipe = -1;
             }
-                
         }
 
         for (unsigned int i = 0; i < length; i++) {
@@ -97,8 +95,8 @@ void execute_pipeline(pipeline apipe) {
         pipeline_pop_front(apipe);
     }
 
-    if (pipeline_get_wait(apipe)){
-        for (int i = 0; i < pid_count; i++){
+    if (pipeline_get_wait(apipe)) {
+        for (int i = 0; i < pid_count; i++) {
             waitpid(pids[i], NULL, 0);
         }
     }
