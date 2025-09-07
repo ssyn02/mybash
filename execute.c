@@ -17,8 +17,14 @@ void execute_pipeline(pipeline apipe) {
 
     if (builtin_alone(apipe)) {
         builtin_run(pipeline_front(apipe));
-        pipeline_pop_front(apipe);
+        return;
     }
+
+    if (pipeline_contains_builtin(apipe)) {
+        fprintf(stderr, "mybash: builtins cannot be in a pipeline\n");
+        return;
+    }
+
     int pids[64];
     int pid_count = 0;
     int prev_pipe = -1;
