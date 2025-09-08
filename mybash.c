@@ -9,24 +9,21 @@
 #include "parsing.h"
 #include "builtin.h"
 
+#define GREEN_BOLD "\033[1;32m" // cambia a verde y negrita
+#define RED_BOLD "\033[1;31m" // cambia a rojo y negrita
+#define NORMAL_STYLE "\033[0m" // vuelve a color y estilo normales
+
 static void show_prompt(void) {
     char *current_working_directory = getcwd(NULL, 0);
 
-    /* Imprimir directorio de trabajo actual */
     if (current_working_directory != NULL) {
-        printf("\033[1;32m"  // cambia a verde y negrita
-               "%s"
-               "\033[0m",  // vuelve a color y estilo normales
-               current_working_directory);
+        printf(GREEN_BOLD "%s" NORMAL_STYLE, current_working_directory);
         free(current_working_directory);
     }
 
-    /* Imprimir " mybash> " */
-    printf("\033[1;31m"  // cambia a rojo y negrita
-           " mybash> "
-           "\033[0m");  // vuelve a color y estilo normales
+    printf(RED_BOLD " mybash> " NORMAL_STYLE);
 
-    fflush(stdout);  // asegura que el prompt se vea de inmediato
+    fflush(stdout); // asegura que el prompt se vea de inmediato
 }
 
 int main(int argc, char *argv[]) {
@@ -40,12 +37,12 @@ int main(int argc, char *argv[]) {
         pipe = parse_pipeline(input);
         if (pipe != NULL) execute_pipeline(pipe);
         
-        /* Hay que salir luego de ejecutar? */
+        /* ¿Hay que salir luego de ejecutar? */
         quit = parser_at_eof(input);
         if (pipe != NULL) pipeline_destroy(pipe);
     }
     printf("MY-SHELL dice chau chau\n");
-    parser_destroy(input); input = NULL;
+    input = parser_destroy(input);
     return EXIT_SUCCESS;
 }
 
