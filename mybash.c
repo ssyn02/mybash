@@ -44,7 +44,6 @@ int main(int argc, char *argv[]) {
         quit = parser_at_eof(input);
         if (pipe != NULL) pipeline_destroy(pipe);
     }
-    printf("MY-SHELL dice chau chau\n");
     parser_destroy(input); input = NULL;
     return EXIT_SUCCESS;
 }
