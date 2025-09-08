@@ -1,12 +1,14 @@
 #include <assert.h>
+#include <fcntl.h>
 #include <glib.h>
+#include <signal.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <unistd.h>
-#include <fcntl.h>
 #include <sys/wait.h>
+#include <unistd.h>
+
 #include "command.h"
 #include "execute.h"
 #include "builtin.h"
@@ -24,6 +26,9 @@ void execute_pipeline(pipeline apipe) {
         fprintf(stderr, "mybash: builtins cannot be in a pipeline\n");
         return;
     }
+
+    /* Evita zombies para procesos en background */
+    if (!pipeline_get_wait(apipe)) signal(SIGCHLD, SIG_IGN);
 
     int pids[64];
     int pid_count = 0;
