@@ -86,4 +86,4 @@ Si fue útil en los casos de buscar documentación, o implementaciones específi
 ---
 ## Enlace al Video
 
-[Video de entrega](google.com)
+[Entrega Laboratorio 1 Sistemas Operativos 2025 FAMAF (YouTube)](https://www.youtube.com/watch?v=66TEbLOrZdQ)
